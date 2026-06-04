@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rotem's Memory Game</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <h1>Rotem's Memory Game</h1>
+    <div class="stats">
+      <span id="moves-label">Moves: <strong id="moves">0</strong></span>
+      <span id="pairs-label">Matched: <strong id="matched">0</strong> / <strong id="total">0</strong></span>
+    </div>
+    <button id="restart-btn" title="New game">↺ Restart</button>
+  </header>
+
+  <main>
+    <div id="board"></div>
+  </main>
+
+  <div id="win-overlay" class="hidden">
+    <div class="win-box">
+      <div class="win-icon">✦</div>
+      <h2>You did it!</h2>
+      <p id="win-message"></p>
+      <button id="play-again-btn">Play again</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="/static/game.js"></script>
+</body>
+</html>

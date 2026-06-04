@@ -1,0 +1,296 @@
+:root {
+  --bg:          #f5f0e8;
+  --bg-subtle:   #ede6d8;
+  --card-back:   #c8b89a;
+  --card-back-h: #b8a48a;
+  --card-front:  #f0e8d8;
+  --accent:      #8b6f47;
+  --accent-deep: #6b5030;
+  --matched-bg:  #d4e8d0;
+  --matched-bdr: #7a9e7e;
+  --text:        #3d2b1f;
+  --text-muted:  #9a8070;
+  --shadow:      rgba(61, 43, 31, 0.15);
+  --shadow-deep: rgba(61, 43, 31, 0.30);
+  --radius:      10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Georgia', serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ── Header ─────────────────────────────────────── */
+header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.1rem 2rem;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--card-back);
+  box-shadow: 0 2px 8px var(--shadow);
+  flex-wrap: wrap;
+}
+
+header h1 {
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+  color: var(--accent-deep);
+  font-weight: normal;
+  text-transform: uppercase;
+}
+
+.stats {
+  display: flex;
+  gap: 1.4rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+.stats strong {
+  color: var(--text);
+  font-style: normal;
+}
+
+#restart-btn {
+  padding: 0.4rem 1rem;
+  background: transparent;
+  border: 1.5px solid var(--accent);
+  border-radius: 20px;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: background 0.2s, color 0.2s;
+}
+
+#restart-btn:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* ── Board ───────────────────────────────────────── */
+main {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1.5rem 3rem;
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 1040px;
+}
+
+/* ── Card ────────────────────────────────────────── */
+.card {
+  aspect-ratio: 1 / 1;
+  perspective: 900px;
+  cursor: pointer;
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: var(--radius);
+}
+
+.card.flipped .card-inner,
+.card.matched .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-radius: var(--radius);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  user-select: none;
+  padding: 12px;
+  word-break: break-word;
+  line-height: 1.5;
+  direction: rtl;
+}
+
+/* Back face (shown when face-down) */
+.card-back-face {
+  background: var(--card-back);
+  box-shadow: 0 3px 10px var(--shadow);
+  border: 1.5px solid var(--card-back-h);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.card:not(.flipped):not(.matched):hover .card-back-face {
+  box-shadow: 0 6px 18px var(--shadow-deep);
+  background: var(--card-back-h);
+}
+
+/* decorative pattern on back */
+.card-back-face::after {
+  content: '';
+  width: 46%;
+  height: 60%;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-radius: 5px;
+}
+
+/* Front face (shown when flipped) — base */
+.card-front-face {
+  box-shadow: 0 3px 10px var(--shadow);
+  transform: rotateY(180deg);
+  font-size: 1.05rem;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+}
+
+/* Question side — warm sandy parchment */
+.card[data-side="a"] .card-front-face {
+  background: #f2e4c8;
+  border: 1.5px solid #d4a870;
+  color: #6b3f1a;
+}
+
+/* Answer side — cool sage */
+.card[data-side="b"] .card-front-face {
+  background: #d8eadd;
+  border: 1.5px solid #8ab89a;
+  color: #2a5040;
+}
+
+/* Matched state */
+.card.matched .card-front-face {
+  background: var(--matched-bg);
+  border-color: var(--matched-bdr);
+  box-shadow: 0 0 0 2px var(--matched-bdr), 0 4px 14px rgba(122, 158, 126, 0.35);
+  color: #3a6b3e;
+  cursor: default;
+}
+
+.card.matched {
+  animation: pop 0.32s ease;
+}
+
+@keyframes pop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* No-match shake */
+.card.shake .card-inner {
+  animation: shake 0.38s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: rotateY(180deg) translateX(0); }
+  25%       { transform: rotateY(180deg) translateX(-5px); }
+  75%       { transform: rotateY(180deg) translateX(5px); }
+}
+
+/* ── Win Overlay ─────────────────────────────────── */
+#win-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(61, 43, 31, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  backdrop-filter: blur(3px);
+  animation: fade-in 0.4s ease;
+}
+
+#win-overlay.hidden {
+  display: none;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.win-box {
+  background: var(--bg);
+  border: 1.5px solid var(--card-back);
+  border-radius: 18px;
+  padding: 2.5rem 3rem;
+  text-align: center;
+  box-shadow: 0 20px 60px var(--shadow-deep);
+  animation: slide-up 0.4s ease;
+  max-width: 340px;
+  width: 90%;
+}
+
+@keyframes slide-up {
+  from { transform: translateY(30px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.win-icon {
+  font-size: 2.8rem;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+  animation: spin-in 0.5s ease 0.3s both;
+}
+
+@keyframes spin-in {
+  from { transform: rotate(-180deg) scale(0); opacity: 0; }
+  to   { transform: rotate(0) scale(1);       opacity: 1; }
+}
+
+.win-box h2 {
+  font-size: 1.9rem;
+  font-weight: normal;
+  color: var(--accent-deep);
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.06em;
+}
+
+.win-box p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 1.8rem;
+  line-height: 1.5;
+}
+
+#play-again-btn {
+  padding: 0.6rem 2rem;
+  background: var(--accent);
+  border: none;
+  border-radius: 24px;
+  color: var(--bg);
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  transition: background 0.2s, transform 0.15s;
+}
+
+#play-again-btn:hover {
+  background: var(--accent-deep);
+  transform: scale(1.04);
+}
